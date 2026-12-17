@@ -96,7 +96,8 @@ class IdempotencyStore:
         except BaseException:  # even Ctrl-C: else the key stays "in progress" forever
             del self._entries[key]  # nothing happened, so a retry may run it for real
             raise
-        self._entries[key] = _Entry(stored_params, response, self._entries[key].created_at, done=True)
+        created_at = self._entries[key].created_at
+        self._entries[key] = _Entry(stored_params, response, created_at, done=True)
         return response
 
     def _expire_old(self) -> None:
