@@ -27,11 +27,15 @@ BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz"  # no a, i, l, o: they're easy to mi
 EARTH_RADIUS_KM = 6371.0
 
 
+def _validate_precision(precision: int) -> None:
+    if not isinstance(precision, int) or isinstance(precision, bool) or precision < 1:
+        raise ValueError(f"precision must be a whole number >= 1, got {precision!r}")
+
+
 def encode(lat: float, lon: float, precision: int) -> str:
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         raise ValueError(f"invalid coordinates: {lat}, {lon}")
-    if precision < 1:
-        raise ValueError(f"precision must be >= 1, got {precision}")
+    _validate_precision(precision)
     lat_range, lon_range = [-90.0, 90.0], [-180.0, 180.0]
     code, bits, value, use_lon = [], 0, 0, True  # bits alternate: longitude first
     while len(code) < precision:
@@ -97,8 +101,7 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 class GeoIndex:
     def __init__(self, precision: int) -> None:
-        if precision < 1:
-            raise ValueError(f"precision must be >= 1, got {precision}")
+        _validate_precision(precision)
         self.precision = precision
         self._cells: dict[str, list[tuple[str, float, float]]] = defaultdict(list)
         self.examined = 0  # candidates distance-checked by the last search

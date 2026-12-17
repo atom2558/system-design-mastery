@@ -28,6 +28,13 @@ class EncodeTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 encode(*args)
 
+    def test_precision_requires_a_positive_integer(self) -> None:
+        for precision in (2.5, 3.0, True, False, 0, -1):
+            with self.subTest(precision=precision):
+                with self.assertRaises(ValueError) as ctx:
+                    encode(51.5, -0.1, precision)
+                self.assertIn(repr(precision), str(ctx.exception))
+
     def test_bounds_rejects_empty_and_names_bad_character(self) -> None:
         with self.assertRaises(ValueError):
             bounds("")
@@ -81,9 +88,11 @@ class GeoIndexTest(unittest.TestCase):
         self.assertEqual(index.nearby(51.4779, -0.0005, 0.2, include_neighbours=False), set())
 
     def test_invalid_precision_is_rejected_at_creation(self) -> None:
-        for bad_precision in (0, -2):
-            with self.assertRaises(ValueError):
-                GeoIndex(bad_precision)
+        for bad_precision in (0, -2, 2.5, 3.0, True, False):
+            with self.subTest(precision=bad_precision):
+                with self.assertRaises(ValueError) as ctx:
+                    GeoIndex(bad_precision)
+                self.assertIn(repr(bad_precision), str(ctx.exception))
 
     def test_randomized_nearby_is_exact_within_cell_limit(self) -> None:
         rng = random.Random(16)
