@@ -86,7 +86,8 @@ class ShardedTable:
             # storing it would leave two copies if the shard key changed (old shard, new shard).
             raise ValueError(f"primary key {primary_key!r} already exists")
         shard = self.partitioner.shard_for(row[self.shard_key])
-        self.shards[shard][primary_key] = row
+        # Reusing the input dict must not change the shard key without moving the row.
+        self.shards[shard][primary_key] = dict(row)
         self._primary_keys.add(primary_key)
         self.writes_per_shard[shard] += 1
         return shard

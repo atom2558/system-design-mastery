@@ -50,6 +50,17 @@ class HashPartitionerTest(unittest.TestCase):
 
 
 class ShardedTableTest(unittest.TestCase):
+    def test_reusing_the_input_row_does_not_change_its_shard_key(self) -> None:
+        table = ShardedTable(RangePartitioner(["m"]), shard_key="user")
+        row = {"user": "alice", "plan": "free"}
+        table.insert("1", row)
+        row["user"] = "zed"
+
+        original, _ = table.find_by_shard_key("alice")
+        changed, _ = table.find_by_shard_key("zed")
+        self.assertEqual(original, [{"user": "alice", "plan": "free"}])
+        self.assertEqual(changed, [])
+
     def build(self, partitioner: object, shard_key: str) -> ShardedTable:
         table = ShardedTable(partitioner, shard_key)
         for n in range(200):
