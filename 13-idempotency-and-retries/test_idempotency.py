@@ -80,6 +80,17 @@ class IdempotencyStoreTest(unittest.TestCase):
             self.store.handle("k", {"amount": 500}, self.charge)
         self.assertEqual(self.calls, 1)
 
+    def test_editing_params_after_a_request_does_not_alter_the_stored_request(self) -> None:
+        store = IdempotencyStore(60, clock=lambda: 0.0)
+        params = {"amount": 100}
+        self.assertEqual(store.handle("k", params, lambda: "charged 100"), "charged 100")
+
+        params["amount"] = 999
+        with self.assertRaises(IdempotencyConflict):
+            store.handle("k", params, lambda: "charged 999")
+
+        self.assertEqual(store.handle("k", {"amount": 100}, lambda: "x"), "charged 100")
+
     def test_a_concurrent_duplicate_sees_in_progress(self) -> None:
         def slow_charge() -> str:
             # While the first request is still running, its duplicate arrives.

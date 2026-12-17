@@ -87,14 +87,16 @@ class IdempotencyStore:
             self.replays += 1
             return entry.response  # type: ignore[return-value]  (stored from this same call)
         # Claim the key BEFORE doing the work, so a concurrent duplicate sees "in progress"
-        # instead of starting a second charge.
-        self._entries[key] = _Entry(params, None, self._clock(), done=False)
+        # instead of starting a second charge. A shallow copy is enough for the flat dicts
+        # used here and keeps caller mutations from altering the stored request.
+        stored_params = dict(params)
+        self._entries[key] = _Entry(stored_params, None, self._clock(), done=False)
         try:
             response = operation()
         except BaseException:  # even Ctrl-C: else the key stays "in progress" forever
             del self._entries[key]  # nothing happened, so a retry may run it for real
             raise
-        self._entries[key] = _Entry(params, response, self._entries[key].created_at, done=True)
+        self._entries[key] = _Entry(stored_params, response, self._entries[key].created_at, done=True)
         return response
 
     def _expire_old(self) -> None:
