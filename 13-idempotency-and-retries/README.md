@@ -31,11 +31,11 @@ The server keeps a table from each key to its result:
 
 All in [idempotency.py](idempotency.py):
 
-- [`backoff_delays`](idempotency.py#L32-L46): `min(cap, base * 2^n)`, optionally replaced by a uniform random point below it.
-- [`IdempotencyStore.handle`](idempotency.py#L71-L95): the four cases above. Two details that matter:
-  - The key is **claimed before** the work runs ([line 88](idempotency.py#L88)), so a concurrent duplicate sees "in progress" instead of racing to charge.
-  - If the work **raises**, the claim is removed ([line 92](idempotency.py#L92)) so a retry can run it for real. That assumes a failed operation had no effect. See the trade-offs below.
-- [`_expire_old`](idempotency.py#L97-L102): keys can't be kept forever. The TTL must be longer than any client could still be retrying.
+- [`backoff_delays`](idempotency.py#L32-L49): `min(cap, base * 2^n)`, optionally replaced by a uniform random point below it.
+- [`IdempotencyStore.handle`](idempotency.py#L74-L101): the four cases above. Two details that matter:
+  - The key is **claimed before** the work runs ([line 93](idempotency.py#L93)), so a concurrent duplicate sees "in progress" instead of racing to charge.
+  - If the work **raises**, the claim is removed ([line 97](idempotency.py#L97)) so a retry can run it for real. That assumes a failed operation had no effect. See the trade-offs below.
+- [`_expire_old`](idempotency.py#L103-L108): keys can't be kept forever. The TTL must be longer than any client could still be retrying.
 
 ## Run it
 
