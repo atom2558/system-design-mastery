@@ -76,6 +76,17 @@ class ApiTest(unittest.TestCase):
         service.pay("order-1", 500, "key-1")
         self.assertEqual(len(service.order_of), 2)
 
+    def test_invalid_amount_is_rejected_before_recording_or_queueing(self) -> None:
+        for amount in (10.5, 10.0, True, False, "10"):
+            with self.subTest(amount=amount):
+                service, _, _ = make()
+                with self.assertRaises(ValueError):
+                    service.pay("o1", amount, "k1")
+                self.assertEqual(service.order_of, {})
+                self.assertEqual(service.ledger.read("pay_1"), [])
+                self.assertEqual(len(service.jobs), 0)
+                self.assertEqual(service.pay("o1", 10, "k1"), "pay_1")
+
     def test_amounts_must_be_positive(self) -> None:
         service, _, _ = make()
         for amount in (0, -500):

@@ -96,6 +96,8 @@ class PaymentService:
 
     def pay(self, order: str, amount: int, idempotency_key: str) -> str:
         """POST /payments. Returns the payment ID; a retry with the same key gets the same one."""
+        if not isinstance(amount, int) or isinstance(amount, bool):
+            raise ValueError(f"amount must be an integer, got {amount!r}")
         if amount <= 0:
             raise ValueError(f"amount must be positive, got {amount}")
         if not self.api_keys:
