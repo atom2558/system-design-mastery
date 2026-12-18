@@ -123,6 +123,11 @@ class CriticalPath(unittest.TestCase):
 
 
 class Tail(unittest.TestCase):
+    def test_rejects_empty_trace_with_a_clear_message(self) -> None:
+        sampler = TailSampler(slow_ms=100, keep_rate=0.0, rng=random.Random(1))
+        with self.assertRaisesRegex(ValueError, "^a trace needs at least one span$"):
+            sampler.keep([])
+
     def test_keeps_errors_and_slow_traces_drops_normal_ones(self) -> None:
         sampler = TailSampler(slow_ms=100, keep_rate=0.0, rng=random.Random(1))
         self.assertTrue(sampler.keep([span("r", None, 0, 10, error=True)]))
